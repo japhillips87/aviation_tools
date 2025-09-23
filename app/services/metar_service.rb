@@ -1,5 +1,4 @@
 require 'rest-client'
-require 'csv'
 
 class MetarService
   def initialize(icaos)
@@ -9,7 +8,7 @@ class MetarService
       @icaos = Airport::DEFAULT_ICAOS
     end
 
-    @url = 'https://aviationweather.gov/cgi-bin/data/dataserver.php'
+    @url = 'https://aviationweather.gov/api/data/metar'
   end
 
   def call
@@ -21,24 +20,18 @@ class MetarService
 
   def params
     {
-      dataSource: 'metars',
-      requestType: 'retrieve',
-      format: 'csv',
-      mostRecentForEachStation: 'constraint',
-      hoursBeforeNow: 2.5,
-      stationString: icaos
+      ids: icaos,
+      format: 'json',
+      taf: false,
+      hours: 2.5
     }
-  end
-
-  def sanitized_response
-    response.lines.to_a[5..-1].join
   end
 
   def parse_response
     metars = {}
 
-    CSV.parse(sanitized_response, headers: true) do |row|
-      metars[row['station_id']] = row.to_h
+    JSON.parse(response).each do |metar|
+      metars[metar["icaoId"]] = { "flight_category" => metar["fltCat"], "temp_c" => metar["temp"] }
     end
 
     metars
