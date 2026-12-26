@@ -23,7 +23,7 @@ class MetarService
       ids: icaos,
       format: 'json',
       taf: false,
-      hours: 2.5
+      hours: 3
     }
   end
 
@@ -31,7 +31,8 @@ class MetarService
     metars = {}
 
     JSON.parse(response).each do |metar|
-      metars[metar["icaoId"]] = { "flight_category" => metar["fltCat"], "temp_c" => metar["temp"] }
+      # API returns newest first; keep the latest observation per station
+      metars[metar["icaoId"]] ||= { "flight_category" => metar["fltCat"], "temp_c" => metar["temp"] }
     end
 
     metars
