@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
-  # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
+  # format: false so /metars.json etc. don't exist as separate paths
+  # (and can't sidestep the rack-attack throttles).
+  get '/metars', to: 'metars#index', format: false
 
-  get '/metars', to: 'metars#index'
-
-  resources :airports, only: [:index, :create]
+  resources :airports, only: [:index, :create], format: false
 end

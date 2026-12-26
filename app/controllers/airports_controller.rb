@@ -1,4 +1,6 @@
 class AirportsController < ApplicationController
+  before_action :require_token!, only: :create
+
   def index
     render json: Airport.all.map(&:icao)
   end
